@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapeDeck Studio wiring</title>
+<meta name="claude:search" content="A wiring guide for a DIY audio recorder and sampler built from an ESP32 audio board and a Raspberry Pi Pico. It shows one wiring diagram, a pin-by-pin table for every part, the power layout and a three-stage build order. Looks like an engineering datasheet with a cobalt title strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#111318,#e8ebf5);--soft:light-dark(#4a5060,#a3aac0);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbef,#262e4a);--cobalt:#1240e0;--sig:light-dark(#1240e0,#7d9bff);--red:light-dark(#d81e12,#ff5b4f);--amber:light-dark(#b86e00,#f0a530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--cobalt);color:#fff}
+header .band{padding-block:clamp(20px,3vw,32px)}
+header p{color:#dfe6ff;margin:10px 0 0}
+nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px}
+nav a{flex:none;color:var(--sig);text-decoration:none}nav a:hover{text-decoration:underline}
+.zone{background:var(--zone)}
+.scroll{overflow-x:auto}
+figure{margin:0}
+svg.map{display:block;width:100%;min-width:780px;height:auto;color:var(--ink)}
+svg text{font:13px Inter,sans-serif;fill:currentColor}
+svg .t{font:600 14px "Space Grotesk",Inter,sans-serif}
+svg .s{fill:var(--soft);font-size:12px}
+svg .box{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+svg .board{fill:var(--zone);stroke:currentColor;stroke-width:1.5}
+svg .v5{stroke:var(--red);stroke-width:3;fill:none}
+svg .gnd{stroke:currentColor;stroke-width:2;fill:none;stroke-dasharray:5 4}
+svg .sg{stroke:var(--sig);stroke-width:2.5;fill:none}
+svg .v3{stroke:var(--amber);stroke-width:2.5;fill:none}
+svg .rt{fill:var(--red)}svg .st{fill:var(--sig)}svg .at{fill:var(--amber)}
+figcaption{font-size:14px;color:var(--soft);margin-top:12px;max-width:80ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:10px}
+.key span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.k5::before{border-color:var(--red)!important}.kg::before{border-top-style:dashed!important;border-color:var(--ink)!important}.ks::before{border-color:var(--sig)!important}.k3::before{border-color:var(--amber)!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.step{border-top:4px solid var(--cobalt);padding-top:12px}
+.step b{font-family:"Space Grotesk",sans-serif;color:var(--sig)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:32px}
+.warn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.warn div{background:var(--bg);border-left:4px solid var(--red);padding:12px 14px}
+.warn p{margin:0;font-size:15px}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="band"><div class="wrap">
+<h1>TapeDeck Studio wiring</h1>
+<p>One 5 V rail powers everything. The Pico runs the front panel and the keyboard; the ESP32 Audio Kit does the sound. Two wires join them.</p>
+</div></div></header>
+<nav class="scroll"><a href="#map">Diagram</a><a href="#stages">Build order</a><a href="#power">Power</a><a href="#pico">Pico pins</a><a href="#esp">Audio Kit</a><a href="#panel">Panel parts</a><a href="#gotchas">Watch out</a><a href="#extras">Still to buy</a></nav>
+
+<section class="band" id="map"><div class="wrap">
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1000 600" role="img" aria-label="Wiring map: USB-C power through the rocker switch onto a 5 V rail that feeds the Pico, the Audio Kit and the keyboard socket. The Pico connects to the keyboard socket, the screen and the panel controls, and talks to the Audio Kit over two UART wires.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+
+<!-- power in -->
+<rect class="box" x="20" y="14" width="150" height="60" rx="6"/>
+<text class="t" x="95" y="40" text-anchor="middle">USB-C in</text>
+<text class="s" x="95" y="60" text-anchor="middle">5 V 3 A supply</text>
+<rect class="box" x="230" y="14" width="150" height="60" rx="6"/>
+<text class="t" x="305" y="40" text-anchor="middle">Rocker switch</text>
+<text class="s" x="305" y="60" text-anchor="middle">power on/off</text>
+<path class="v5" d="M170 44H230"/>
+<path class="v5" d="M380 44H420V112"/>
+
+<!-- rails -->
+<path class="v5" d="M40 112H980"/>
+<text class="rt" x="980" y="104" text-anchor="end">5 V rail</text>
+<path class="gnd" d="M40 134H980"/>
+<text x="560" y="152">GND rail (every ground joins here)</text>
+
+<!-- USB-A -->
+<rect class="box" x="20" y="190" width="220" height="80" rx="6"/>
+<text class="t" x="34" y="216">USB-A socket</text>
+<text class="s" x="34" y="236">MPK Mini Play plugs in here</text>
+<text class="s" x="34" y="256">VBUS · D+ · D− · GND</text>
+<path class="v5" d="M70 112V190"/>
+<path class="gnd" d="M100 134V190"/>
+
+<!-- display -->
+<rect class="box" x="20" y="330" width="220" height="110" rx="6"/>
+<text class="t" x="34" y="356">2.8" screen</text>
+<text class="s" x="34" y="376">ST7789 · 9-pin SPI header</text>
+<text class="s" x="34" y="396">VCC → 5 V · BL → GP7</text>
+<text class="s" x="34" y="416">SDA-O: unused</text>
+
+<!-- pico -->
+<rect class="board" x="330" y="190" width="240" height="250" rx="8"/>
+<text class="t" x="450" y="218" text-anchor="middle">Raspberry Pi Pico</text>
+<text class="s" x="450" y="238" text-anchor="middle">front panel + keyboard</text>
+<text class="s" x="344" y="270">GP2 / GP3</text>
+<text class="s" x="344" y="390">GP8–GP13</text>
+<text class="s" x="556" y="300" text-anchor="end">GP0 TX</text>
+<text class="s" x="556" y="340" text-anchor="end">GP1 RX</text>
+<text class="s" x="414" y="186" text-anchor="end">VSYS</text>
+<text class="s" x="476" y="186">GND</text>
+<text class="s" x="350" y="428">14 16</text><text class="s" x="440" y="428">15</text><text class="s" x="496" y="428">17 18 19</text><text class="s" x="548" y="410" text-anchor="end">26</text>
+<path class="v5" d="M420 112V190"/>
+<path class="gnd" d="M470 134V190"/>
+<path class="sg" d="M240 256H330" marker-end="url(#ar)" style="color:var(--sig)"/>
+<text class="st" x="285" y="248" text-anchor="middle">USB D+ D−</text>
+<path class="sg" d="M330 385H240" marker-end="url(#ar)"/>
+<text class="st" x="285" y="377" text-anchor="middle">SPI</text>
+<path class="sg" d="M330 415H240" marker-end="url(#ar)"/>
+<text class="st" x="285" y="432" text-anchor="middle">backlight</text>
+
+<!-- audio kit -->
+<rect class="board" x="720" y="190" width="260" height="250" rx="8"/>
+<text class="t" x="850" y="218" text-anchor="middle">ESP32-A1S Audio Kit</text>
+<text class="s" x="850" y="238" text-anchor="middle">recording + sampler + Bluetooth</text>
+<text x="736" y="300">IO23 RX</text>
+<text x="736" y="340">IO22 TX</text>
+<text class="s" x="736" y="378">Line in ← RC-505 main out</text>
+<text class="s" x="736" y="398">Headphones · microSD</text>
+<text class="s" x="736" y="418">Speaker L / R sockets</text>
+<path class="v5" d="M880 112V190"/>
+<text class="rt" x="872" y="176" text-anchor="end">micro-USB lead</text>
+<path class="gnd" d="M940 134V190"/>
+<path class="sg" d="M570 296H720" marker-end="url(#ar)"/>
+<path class="sg" d="M720 336H570" marker-end="url(#ar)"/>
+<text class="st" x="645" y="286" text-anchor="middle">notes, buttons</text>
+<text class="st" x="645" y="356" text-anchor="middle">status, screen</text>
+
+<!-- panel parts -->
+<rect class="box" x="300" y="500" width="120" height="76" rx="6"/>
+<text class="t" x="360" y="526" text-anchor="middle">RECORD</text>
+<text class="s" x="360" y="546" text-anchor="middle">button GP14</text>
+<text class="s" x="360" y="564" text-anchor="middle">LED via GP16</text>
+<rect class="box" x="430" y="500" width="100" height="76" rx="6"/>
+<text class="t" x="480" y="526" text-anchor="middle">SAMPLE</text>
+<text class="s" x="480" y="546" text-anchor="middle">GP15</text>
+<rect class="box" x="540" y="500" width="100" height="76" rx="6"/>
+<text class="t" x="590" y="526" text-anchor="middle">Knob</text>
+<text class="s" x="590" y="546" text-anchor="middle">GP17 18 19</text>
+<rect class="box" x="650" y="500" width="100" height="76" rx="6"/>
+<text class="t" x="700" y="526" text-anchor="middle">Volume</text>
+<text class="s" x="700" y="546" text-anchor="middle">pot GP26</text>
+<path class="sg" d="M360 440V500"/>
+<path class="sg" d="M450 440V500"/>
+<path class="sg" d="M520 440V470H590V500"/>
+<path class="sg" d="M555 440V460H700V500"/>
+<rect class="box" x="790" y="500" width="190" height="76" rx="6"/>
+<text class="t" x="885" y="526" text-anchor="middle">2 speakers</text>
+<text class="s" x="885" y="546" text-anchor="middle">plug into the Audio Kit</text>
+<path class="sg" d="M885 440V500"/>
+</svg>
+</div>
+<div class="key"><span class="k5">5 V power</span><span class="kg">ground</span><span class="ks">signal</span></div>
+<figcaption>Every ground goes to one ground rail. Signals go only to the Pico, apart from the two-wire link to the Audio Kit. The knob and pot get 3.3 V from the Pico, never 5 V. The screen and arcade LED take 5 V.</figcaption>
+</figure>
+</div></section>
+
+<section class="band zone" id="stages"><div class="wrap">
+<h2>Build it in three stages</h2>
+<div class="steps">
+<div class="step"><b>Stage 1 · bench tests</b><h3>Each board on its own</h3><p>Audio Kit on its own USB lead: line-in, headphones, recording. Pico on the breadboard with the USB-A socket, two buttons and the LED. No soldering except header pins. Follow <code>firmware/README.md</code>.</p></div>
+<div class="step"><b>Stage 2 · whole system</b><h3>Everything on the breadboard</h3><p>Add the screen, knob and pot to the Pico. Join the two boards with 3 Dupont wires (TX, RX, GND). Still powered from the Mac. This is where the real firmware gets developed.</p></div>
+<div class="step"><b>Stage 3 · permanent</b><h3>Perfboard and case</h3><p>Pico and the power rail go on the 4×6 perfboard. Panel parts get JST plugs so the case comes apart. Audio Kit sits on M3 inserts. USB-C and rocker go in the back panel.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="power"><div class="wrap grid2">
+<div>
+<h2>Power</h2>
+<p>One USB-C supply, one switch, one rail. About 1.5 A at full volume with the keyboard plugged in, so a 3 A supply leaves headroom.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>From</th><th>To</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>USB-C VBUS</td><td>Rocker switch</td><td>Red wire; rocker output becomes the 5 V rail</td></tr>
+<tr><td>USB-C GND</td><td>GND rail</td><td>Black wire</td></tr>
+<tr><td>5 V rail</td><td>Pico VSYS (pin 39)</td><td>Pico's own diode stops it back-feeding the Mac when you plug in to program</td></tr>
+<tr><td>5 V rail</td><td>Audio Kit</td><td>Cut a short micro-USB lead: red to 5 V, black to GND, join with the solder-seal connectors. Plug into the board's <b>POWER</b> socket</td></tr>
+<tr><td>5 V rail</td><td>USB-A VBUS</td><td>Powers the MPK</td></tr>
+<tr><td>5 V rail</td><td>Screen VCC</td><td>The screen has its own 3.3 V regulator, which needs 5 V going in. On the breadboard use Pico VBUS (pin 40)</td></tr>
+<tr><td>GND rail</td><td>Every GND</td><td>Pico, Audio Kit, USB-A, LED driver, buttons, knob, pot, screen</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Why this way</h2>
+<ul>
+<li><b>One rail, one ground</b> avoids hum. Two separate supplies sharing an audio path is the classic cause of buzz.</li>
+<li><b>The Pico's VBUS pin is only live when its own USB is plugged in.</b> On the breadboard (stage 1) take the keyboard's 5 V from there. In the finished box take it from the rail.</li>
+<li><b>Programming later:</b> the Pico and Audio Kit keep their own USB sockets. Leave access holes in the case so you can update firmware without opening it.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band zone" id="pico"><div class="wrap">
+<h2>Pico pins</h2>
+<p>Pin numbers on the Pico's silkscreen are GP numbers; the physical pin is in brackets for the ones that are easy to miscount.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Pico pin</th><th>Goes to</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>GP0 (1)</td><td>Audio Kit IO23</td><td>Link: Pico transmits</td></tr>
+<tr><td>GP1 (2)</td><td>Audio Kit IO22</td><td>Link: Pico receives</td></tr>
+<tr><td>GP2 (4)</td><td>USB-A D+</td><td>Keep these two wires short and the same length</td></tr>
+<tr><td>GP3 (5)</td><td>USB-A D−</td><td>Must be the pin right after D+</td></tr>
+<tr><td>GP7</td><td>Screen BL</td><td>Backlight on/off and brightness</td></tr>
+<tr><td>GP8</td><td>Screen DC</td><td></td></tr>
+<tr><td>GP9</td><td>Screen RST</td><td></td></tr>
+<tr><td>GP10</td><td>Screen SCL</td><td>SPI clock, despite the I2C-style name</td></tr>
+<tr><td>GP11</td><td>Screen SDA</td><td>SPI data, despite the I2C-style name</td></tr>
+<tr><td>GP13</td><td>Screen CS</td><td></td></tr>
+<tr><td>GP14</td><td>RECORD button</td><td>Other leg to GND</td></tr>
+<tr><td>GP15</td><td>SAMPLE button</td><td>Other leg to GND</td></tr>
+<tr><td>GP16</td><td>RECORD LED +</td><td>LED − to GND. The 12 V LED is faint on 3.3 V but works</td></tr>
+<tr><td>GP17</td><td>Knob S1 (CLK)</td><td></td></tr>
+<tr><td>GP18</td><td>Knob S2 (DT)</td><td></td></tr>
+<tr><td>GP19</td><td>Knob KEY (push)</td><td></td></tr>
+<tr><td>GP26 (31)</td><td>Volume pot middle leg</td><td>Outer legs to 3V3 and AGND (33)</td></tr>
+<tr><td>3V3 OUT (36)</td><td>Knob "5V" pin, pot</td><td>3.3 V only on anything that touches a Pico pin</td></tr>
+<tr><td>VSYS (39)</td><td>5 V rail</td><td></td></tr>
+<tr><td>GND (3, 8, 13, 18…)</td><td>GND rail</td><td>Any GND pin</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="esp"><div class="wrap grid2">
+<div>
+<h2>Audio Kit</h2>
+<p>Almost everything is already on the board: line-in, headphone and speaker outputs, and the microSD slot. It only needs three wires and power.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Audio Kit</th><th>Goes to</th></tr></thead>
+<tbody>
+<tr><td>IO23</td><td>Pico GP0</td></tr>
+<tr><td>IO22</td><td>Pico GP1</td></tr>
+<tr><td>GND</td><td>GND rail</td></tr>
+<tr><td>Micro-USB marked POWER (lower one)</td><td>5 V rail (cut lead)</td></tr>
+<tr><td>LOUT / ROUT sockets</td><td>The two speakers plug straight in</td></tr>
+<tr><td>LINE IN (3.5 mm)</td><td>RC-505 main out</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>Checked against the real board (V2.2)</h3>
+<ul>
+<li><b>Link pins: IO23 and IO22</b>, on the bottom row of the 2×7 header (IO21 IO22 IO19 IO23 IO18 IO5 GND). They're free on this board (some versions use IO23 for the audio chip). Don't use IO19: it has a capacitor that's too slow for this link.</li>
+<li>IO23 is also KEY4, so don't press KEY4 while the Pico is connected. IO22 also drives the little D4 LED, which will flicker with link traffic. Both are harmless.</li>
+<li><b>Audio chip:</b> it's inside the module's metal can, so you can't read it. The firmware works it out at startup and prints it.</li>
+<li><b>DIP switches</b> (middle of the board): <b>2 and 3 ON</b>, 1, 4 and 5 OFF. That connects the SD card. Switch 1 would connect KEY2 to the same pin, so leave it off.</li>
+<li><b>Speakers:</b> the white 2-pin LOUT and ROUT sockets take the speakers' plugs as they are.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band zone" id="panel"><div class="wrap">
+<h2>Panel parts</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Wiring</th><th>Plug</th></tr></thead>
+<tbody>
+<tr><td>Arcade RECORD switch</td><td>One tab to GP14, other to GND</td><td>JST pair 1</td></tr>
+<tr><td>Arcade LED</td><td>+ to GP16, − to GND. No transistor</td><td>JST pair 2</td></tr>
+<tr><td>SAMPLE (16 mm)</td><td>One leg to GP15, other to GND</td><td>JST pair 3</td></tr>
+<tr><td>Rotary knob (EC11 module)</td><td>GND, "5V" pin to <b>3V3</b>, S1 GP17, S2 GP18, KEY GP19</td><td>5-way Dupont</td></tr>
+<tr><td>Volume pot</td><td>Outer legs 3V3 and AGND, middle to GP26</td><td>Its own 3-pin lead</td></tr>
+<tr><td>Screen (9-pin "SPI" header)</td><td>GND, VCC to <b>5 V</b>, SCL GP10, SDA GP11, RST GP9, DC GP8, CS GP13, BL GP7. Pin 9 (SDA-O) unused</td><td>8-way Dupont</td></tr>
+<tr><td>USB-C power in</td><td>VBUS to rocker, GND to rail</td><td>JST pair 4</td></tr>
+<tr><td>Rocker switch</td><td>In series with the 5 V from USB-C</td><td>JST pair 5</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="gotchas"><div class="wrap">
+<h2>Watch out for these</h2>
+<div class="warn">
+<div><h3>The AO3400s are tiny</h3><p>They're SOT-23 surface-mount chips, smaller than a grain of rice, not modules. Hard to use on a breadboard. Easier: use an NPN transistor from the starter kit (S8050, 2N2222 or BC547) with a 1 kΩ base resistor. It's plenty for an LED.</p></div>
+<div><h3>Knob module says 5V</h3><p>Connect its "5V" pin to the Pico's 3V3. On 5 V its pull-up resistors would push 5 V into the Pico's pins and damage them.</p></div>
+<div><h3>USB-C boards and chargers</h3><p>Many cheap USB-C breakouts lack the two 5.1 kΩ resistors from CC1 and CC2 to GND. Without them a USB-C charger gives no power. If yours has CC pins, add the resistors (4.7 kΩ also works), or use a USB-A to USB-C cable.</p></div>
+<div><h3>12 V arcade LED</h3><p>If the LED is very dim on 5 V, it's a 12 V one. Add an MT3608 boost module set to 12 V between the rail and the LED +.</p></div>
+<div><h3>Cross the link wires</h3><p>TX goes to RX. Pico GP0 (TX) to Audio Kit IO23 (RX); Audio Kit IO22 (TX) to Pico GP1 (RX). Both boards are 3.3 V, so no level shifter.</p></div>
+<div><h3>Screen mode jumpers</h3><p>The screen can run several ways, set by three tiny jumpers labelled IM0, IM1, IM2 on the back. For the 9-pin SPI header they must read <b>IM0 = 0, IM1 = 1, IM2 = 1</b> (the "SPI" column of the table printed beside them). If the screen stays white, check these first.</p></div>
+</div>
+</div></section>
+
+<section class="band zone" id="extras"><div class="wrap">
+<h2>Still to buy</h2>
+<ul>
+<li>microSD card, 32 GB, A1 class or faster</li>
+<li>5 V 3 A power supply with a USB-C lead (or a USB-A charger and a USB-A to USB-C cable)</li>
+<li>A short micro-USB cable to cut up for the Audio Kit's power</li>
+<li>6.35 mm to 3.5 mm stereo cable, RC-505 main out to line-in</li>
+<li>Only if needed: MT3608 boost module (12 V LED), two 5.1 kΩ resistors (USB-C), an NPN transistor if the starter kit has none</li>
+</ul>
+</div></section>
+</body>
+</html>

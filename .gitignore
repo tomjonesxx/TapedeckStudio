@@ -1,0 +1,11 @@
+.DS_Store
+.pio/
+__pycache__/
+build/
+DerivedData/
+xcuserdata/
+.claude/
+# Real audio: people's samples and recordings
+firmware/sample-backup/
+*.wav
+!firmware/tools/hits.wav

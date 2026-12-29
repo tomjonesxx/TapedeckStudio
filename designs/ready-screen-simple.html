@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simple ready screens</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;padding:20px;font:15px/1.4 -apple-system,system-ui,sans-serif;background:light-dark(#f4f3f0,#1c1c1e);color:light-dark(#222,#eee)}
+main{max-width:1040px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px}
+figure{margin:0}figcaption{margin:8px 2px 0}b{display:block}
+.case{background:#7d7c79;border-radius:12px;padding:5.5% 15%;border:2px solid #92918d}.case canvas{display:block;width:100%;border-radius:2px;background:#000}
+</style>
+<main id="m"></main>
+<script>
+const W=320,H=212,PEN='"Marker Felt","Permanent Marker","Comic Sans MS",cursive';
+const PAPER='#efe9dc',INK='#26262b',RED='#d63b2f',ORANGE='#ee7a2b',YELLOW='#f5b933',TEAL='#2f8f8a',FAINT='#cfc7b5',DIM='#7d766a',PANEL='#e2dac7',S4=[RED,ORANGE,YELLOW,TEAL];
+const names=[['1. Two cards','Two big pictures side by side. The chosen one turns solid.'],['2. Two halves','The whole screen is two big coloured buttons. The chosen one is bigger and brighter.'],['3. Tape spines','Two cassettes on a shelf, seen from the side. The chosen one slides out.'],['Assign screen','Your pads idea: coloured ones are taken, and the empty ones pulse, waiting to be tapped.']];
+let picked=0,touchedAt=-1e9;
+// Made-up playing: which pads have sounds, and when they're hit (in half beats)
+const full=[1,1,0,1,1,0,1,0],tune=[0,3,1,3,0,4,1,6],BEAT=300;
+const hit=(t,p)=>{let best=0;for(let k=0;k<4;k++){const n=Math.floor(t/BEAT)-k;if(n>=0&&tune[n%8]===p)best=Math.max(best,Math.exp(-(t-n*BEAT)/130))}return best};
+const kick=t=>{const n=Math.floor(t/BEAT),b=(t-n*BEAT)/BEAT;return [1,.45,.7,.45,1,.55,.7,.6][((n%8)+8)%8]*Math.exp(-b*3.2)};
+const wob=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+const sound=t=>t<0?0:Math.min(1,.06+kick(t)*(.6+.4*wob(Math.floor(t/22))));
+function rr(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function box(g,x,y,w,h,r,c,l=1){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.roundRect(x+l/2,y+l/2,w-l,h-l,r);g.stroke()}
+function disc(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function ring(g,x,y,r,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);g.stroke()}
+function text(g,s,x,y,z,c=INK,al='left'){g.font=z+'px '+PEN;g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y)}
+function line(g,c,w,...p){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
+function stripes(g,y,h){S4.forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,y+i*h,W,h)})}
+function wave(g,x,y,w,h,seed,c){g.fillStyle=c;for(let i=0;i<w;i+=2){const f=i/w,v=(.25+.75*wob(seed*31+i))*Math.exp(-((f*(2+seed%3))%1)*2.2)*(1-f*.4);const q=Math.max(1,v*h/2);g.fillRect(x+i,y-q,1.4,q*2)}}
+function lamps(g,y){let x=21;for(const n of['MPK','Phone']){disc(g,x,y-5,4,TEAL);text(g,n,x+10,y,15);x+=28+g.measureText(n).width}}
+function hub(g,x,y,r,c,hole){disc(g,x,y,r,c);disc(g,x,y,r*.62,hole);g.save();g.translate(x,y);g.fillStyle=c;for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.fillRect(-r*.1,-r*.66,r*.2,r*.32)}g.restore()}
+function tape(g,x,y,w,on){const k=w/110;g.save();g.translate(x,y);g.scale(k,k);rr(g,0,0,110,70,6,INK);rr(g,5,5,100,48,4,PAPER);S4.forEach((c,i)=>{g.fillStyle=c;g.fillRect(5,17+i*7,100,7)});rr(g,20,18,70,26,13,INK);rr(g,45,23,20,16,2,'#000');g.fillStyle='#74452b';g.fillRect(45,23,8,16);hub(g,33,31,10,PAPER,INK);hub(g,77,31,10,PAPER,INK);g.fillStyle='#55555d';g.beginPath();g.moveTo(26,70);g.lineTo(31,57);g.lineTo(79,57);g.lineTo(84,70);g.fill();g.restore()}
+function pads(g,x,y,w,t){const k=w/110;g.save();g.translate(x,y);g.scale(k,k);rr(g,0,0,110,70,6,INK);for(let p=0;p<8;p++){const X=7+(p%4)*24.7,Y=8+(p>>2)*28.5;rr(g,X,Y,21.5,25,3.5,full[p]?S4[p%4]:'#55555d')}g.restore()}
+function heading(g,t,ink=INK,dim=DIM){text(g,'Ready to record',16,34,24,ink);text(g,'98 h left',304,33,15,dim,'right')}
+function level(g,y,t,base=FAINT){g.fillStyle=base;g.fillRect(16,y,288,2);g.fillStyle=RED;g.fillRect(16,y-1,288*sound(t),4)}
+const ease=[1,0];
+const draw=[
+(g,t)=>{g.fillStyle=PAPER;g.fillRect(0,0,W,H);stripes(g,0,2);heading(g,t);level(g,43,t);
+ for(let i=0;i<2;i++){const x=16+i*148,on=picked==i;if(on)rr(g,x,56,140,128,9,INK);else{rr(g,x,56,140,128,9,PANEL);box(g,x,56,140,128,9,'#b0a691',1.5)}
+  if(on)rr(g,x+13,67,114,74,8,PAPER);(i?pads:tape)(g,x+15,69,110,t);text(g,i?'Samples':'Recordings',x+70,170,23,on?PAPER:INK,'center')}
+ lamps(g,205);text(g,'Click to open',304,205,14,DIM,'right')},
+(g,t)=>{const e=ease[1],cut=184-e*48;g.fillStyle=RED;g.fillRect(0,0,cut,H);g.fillStyle=TEAL;g.fillRect(cut,0,W-cut,H);
+ for(let i=0;i<2;i++){const f=ease[i],x0=i?cut:0,w=i?W-cut:cut,cx=x0+w/2,z=88+f*46;(i?pads:tape)(g,cx-z/2,116-z*.32-10,z,t);text(g,i?'Samples':'Recordings',cx,178,19+f*7,PAPER,'center');
+  if(f<1){g.globalAlpha=.34*(1-f);g.fillStyle=INK;g.fillRect(x0,46,w,H-46);g.globalAlpha=1}if(f>.5){g.globalAlpha=(f-.5)*2;rr(g,cx-24,189,48,4,2,PAPER);g.globalAlpha=1}}
+ g.fillStyle=PAPER;g.fillRect(0,0,W,46);heading(g,t);g.fillStyle=PAPER;g.fillRect(0,46,W,3);level(g,44,t)},
+(g,t)=>{g.fillStyle=PAPER;g.fillRect(0,0,W,H);heading(g,t);level(g,43,t);
+ for(let i=0;i<2;i++){const f=ease[i],x=30-f*18,y=58+i*64,w=296;g.globalAlpha=.16;rr(g,x+2,y+4,w+40,54,6,'#000');g.globalAlpha=1;rr(g,x,y,w+40,54,6,INK);rr(g,x+6,y+6,w+40,42,3,f>.5?PAPER:'#d3cab6');
+  const cs=i?[TEAL,YELLOW]:[RED,ORANGE];g.fillStyle=cs[0];g.fillRect(x+16,y+6,9,42);g.fillStyle=cs[1];g.fillRect(x+25,y+6,9,42);text(g,i?'Samples':'Recordings',x+48,y+37,28,INK);text(g,i?'5 sounds':'24 tapes',300,y+35,15,DIM,'right')}
+ lamps(g,205);text(g,'Click to open',304,205,14,DIM,'right')},
+(g,t)=>{g.fillStyle=PAPER;g.fillRect(0,0,W,H);stripes(g,0,2);text(g,'Tap a pad or press a key',16,34,24);
+ const pulse=.5+.5*Math.sin(t/260);
+ for(let p=0;p<8;p++){const x=16+(p%4)*73.5,y=46+(p>>2)*51,c=S4[p%4];
+  if(full[p]){rr(g,x,y+3,67,43,7,INK);rr(g,x,y,67,43,7,c);wave(g,x+9,y+21.5,50,28,p+2,p%4==2?INK:PAPER)}
+  else{rr(g,x,y,67,46,7,PANEL);g.globalAlpha=.25+.75*pulse;box(g,x,y,67,46,7,TEAL,2.5);text(g,'+',x+33.5,y+31,24,TEAL,'center');g.globalAlpha=1}}
+ const w=288/15,black=[0,1,3,4,5,7,8,10,11,12];for(let i=0;i<15;i++){rr(g,16+i*w,150,w-1.5,28,[0,0,3,3],'#fff');box(g,16+i*w,150,w-1.5,28,[0,0,3,3],'#b0a691')}for(const i of black)rr(g,16+(i+1)*w-5.5,150,9.5,16,[0,0,2,2],INK);
+ text(g,'A key puts it on all the keys',16,202,15,DIM);rr(g,260,184,44,23,5,INK);line(g,PAPER,2.6,270,195.5,294,195.5);line(g,PAPER,2.6,277,190,270,195.5,277,201)}];
+const ctx=names.map(([n,why],i)=>{const f=document.createElement('figure');f.innerHTML='<div class="case"><canvas role="img"></canvas></div><figcaption><b></b><span></span></figcaption>';f.querySelector('b').textContent=n;f.querySelector('span').textContent=why;const c=f.querySelector('canvas');c.setAttribute('aria-label',n+': '+why);c.width=W*3;c.height=H*3;const g=c.getContext('2d');g.scale(3,3);m.append(f);return g});
+const t0=performance.now()-9000;addEventListener('keydown',e=>{if(/^Arrow/.test(e.key)){picked=+/Right|Down/.test(e.key);touchedAt=performance.now()}});m.onclick=()=>{picked^=1;touchedAt=performance.now()};let turned=0;
+(function frame(){const t=performance.now()-t0;if(performance.now()-touchedAt>6000&&t-turned>2200){picked^=1;turned=t}for(const i of[0,1])ease[i]+=((picked==i)-ease[i])*.2;ctx.forEach((g,i)=>draw[i](g,t));requestAnimationFrame(frame)})();
+</script></html>

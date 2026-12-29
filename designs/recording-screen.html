@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recording screen options</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;padding:20px;font:15px/1.4 -apple-system,system-ui,sans-serif;background:light-dark(#f4f3f0,#1c1c1e);color:light-dark(#222,#eee)}
+.top{max-width:1040px;margin:0 auto 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top input{flex:1;min-width:160px}output{min-width:9em;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px}
+figure{margin:0}figcaption{margin:8px 2px 0;font-weight:600}
+.case{background:#7d7c79;border-radius:12px;padding:5.5% 15%;border:2px solid #92918d}.case canvas{display:block;width:100%;border-radius:2px;background:#000}
+</style>
+<div class="top"><label for="u">SD card used</label><input id="u" type="range" min="0" max="100" value="35"><output id="o" for="u"></output></div>
+<main id="m"></main>
+<script>
+const W=320,H=212,PEN='"Marker Felt","Permanent Marker","Comic Sans MS",cursive',SANS='"Helvetica Neue",Arial,sans-serif';
+const names=['A. Paper label','B. Clear shell','C. Sunset stripes','D. Night'];
+let used=.35,t0=performance.now()-765000,last=performance.now(),aL=0,aR=0;
+const rad=(f,r0,R)=>Math.sqrt(r0*r0+f*(R*R-r0*r0));
+const level=t=>{const b=(t/480)%1;return Math.min(1,.28+.6*Math.exp(-b*5)+.12*Math.sin(t/310)*Math.sin(t/97))};
+const clock=s=>[s/3600,s/60%60,s%60].map(v=>String(v|0).padStart(2,'0')).join(':');
+function rr(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function disc(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function ring(g,x,y,r,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);g.stroke()}
+function text(g,s,x,y,font,c,al='left'){g.font=font;g.fillStyle=c;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(s,x,y)}
+function pack(g,x,y,r,c,edge){disc(g,x,y,r,c);for(let i=r-5;i>24;i-=7)ring(g,x,y,i,edge)}
+function hub(g,x,y,r,a,c,hole,mark){disc(g,x,y,r,c);disc(g,x,y,r*.62,hole);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.fillRect(-r*.1,-r*.66,r*.2,r*.32)}if(mark){g.fillStyle=mark;g.fillRect(-1.5,-r*.94,3,r*.24)}g.restore()}
+function ink(g,x,y,w,v,c,base){g.fillStyle=base;g.fillRect(x,y,w,2);g.fillStyle=c;g.fillRect(x,y-1,w*v,4)}
+function path(g,xl,xr,y,rl,rr_,yb,c){g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(xl-rl,y);g.lineTo(16,yb-6);g.lineTo(22,yb);g.lineTo(W-22,yb);g.lineTo(W-16,yb-6);g.lineTo(xr+rr_,y);g.stroke()}
+const draw=[
+(g,s,v)=>{g.fillStyle='#2b2a2d';g.fillRect(0,0,W,H);
+ rr(g,8,6,304,74,5,'#f1e7cf');rr(g,8,6,304,13,[5,5,0,0],'#c8392f');text(g,'TAPEDECK STUDIO',18,16,'bold 9px '+SANS,'#f1e7cf');disc(g,300,12.5,3.5,'#fff');text(g,'REC',292,16,'bold 9px '+SANS,'#fff','right');
+ text(g,'REC_0203',18,48,'22px '+PEN,'#23305c');text(g,s.time,302,48,'26px '+PEN,'#23305c','right');ink(g,18,55,284,v,'#c8392f','#c9bda0');text(g,s.left,302,73,'13px '+PEN,'#23305c','right');text(g,'Side A',18,73,'13px '+PEN,'#23305c');
+ rr(g,20,88,280,116,10,'#0d0c0e');g.save();g.beginPath();g.roundRect(20,88,280,116,10);g.clip();const y=146,l=rad(1-used,21,57),r=rad(used,21,57);
+ pack(g,92,y,l,'#6b3f26','#55301c');pack(g,228,y,r,'#6b3f26','#55301c');hub(g,92,y,21,aL,'#f4efe4','#0d0c0e');hub(g,228,y,21,aR,'#f4efe4','#0d0c0e');g.restore()},
+(g,s,v)=>{g.fillStyle='#1b2024';g.fillRect(0,0,W,H);const y=130,l=rad(1-used,22,66),r=rad(used,22,66);
+ path(g,88,232,y,l,r,205,'#7a4a2e');pack(g,88,y,l,'#5d3823','#4a2b1a');pack(g,232,y,r,'#5d3823','#4a2b1a');hub(g,88,y,22,aL,'#e8edf0','#1b2024');hub(g,232,y,22,aR,'#e8edf0','#1b2024');
+ for(const x of[22,298]){disc(g,x,199,6,'#e8edf0');disc(g,x,199,2,'#1b2024')}
+ rr(g,14,8,292,44,2,'#efe6b8');disc(g,29,26,6,'#d8342c');text(g,'REC_0203',42,34,'22px '+PEN,'#1d1d1f');text(g,s.time,298,34,'25px '+PEN,'#1d1d1f','right');ink(g,22,43,276,v,'#d8342c','#cdc391');text(g,s.left,160,72,'12px '+PEN,'#aeb8bf','center')},
+(g,s,v)=>{g.fillStyle='#efe9dc';g.fillRect(0,0,W,H);['#d63b2f','#ee7a2b','#f5b933','#2f8f8a'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,88+i*25,W,25)});
+ text(g,'REC_0203',16,36,'24px '+PEN,'#26262b');text(g,s.time,304,36,'28px '+PEN,'#26262b','right');ink(g,16,45,288,v,'#d63b2f','#cfc7b5');disc(g,22,66,5,'#d63b2f');text(g,'Recording',33,71,'15px '+PEN,'#26262b');text(g,s.left,304,71,'15px '+PEN,'#26262b','right');
+ const y=138;rr(g,40,100,240,76,38,'#26262b');const l=rad(1-used,24,84),r=rad(used,24,84);
+ rr(g,120,112,80,52,5,'#0c0c0e');g.save();g.beginPath();g.roundRect(120,112,80,52,5);g.clip();disc(g,78,y,l,'#74452b');disc(g,242,y,r,'#74452b');for(let i=30;i<84;i+=7){if(i<l)ring(g,78,y,i,'#5a3420');if(i<r)ring(g,242,y,i,'#5a3420')}g.restore();
+ hub(g,78,y,28,aL,'#fbf8f0','#26262b');hub(g,242,y,28,aR,'#fbf8f0','#26262b')},
+(g,s,v)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const y=134,l=rad(1-used,22,66),r=rad(used,22,66);
+ disc(g,20,22,7,'#ff2828');text(g,s.time,36,31,'bold 28px '+SANS,'#fff');text(g,'REC_0203',306,19,'12px '+SANS,'#969eac','right');text(g,s.left,306,34,'12px '+SANS,'#969eac','right');ink(g,14,46,292,v,'#ff2828','#30363f');
+ path(g,88,232,y,l,r,206,'#ffc828');for(const[x,q,a]of[[88,l,aL],[232,r,aR]]){disc(g,x,y,q,'#2a1c00');ring(g,x,y,q-1,'#ffc828',2);for(let i=q-8;i>27;i-=8)ring(g,x,y,i,'#6e5510');hub(g,x,y,20,a,'#ffc828','#000')}}];
+const ctx=names.map((n,i)=>{const f=document.createElement('figure');f.innerHTML='<div class="case"><canvas role="img"></canvas></div><figcaption></figcaption>';f.lastChild.textContent=n;const c=f.querySelector('canvas');c.setAttribute('aria-label',n+': cassette reels turning');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);m.append(f);return g});
+function set(){used=u.value/100;o.textContent=u.value+'% used, '+Math.round(100*(1-used))+' h left'}u.oninput=set;set();
+function frame(t){const d=Math.min(.1,(t-last)/1000);last=t;aL-=d*75/rad(1-used,22,66);aR-=d*75/rad(used,22,66);const s={time:clock((t-t0)/1000),left:Math.round(100*(1-used))+' h left'};ctx.forEach((g,i)=>draw[i](g,s,level(t)));requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>
