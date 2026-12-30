@@ -10,7 +10,7 @@ def rate():
 def check(w, ok, more=''):
     global bad; bad += not ok; print(('ok    ' if ok else 'WRONG ') + w, more, flush=True)
 def grab(secs):
-    r.k.reset_input_buffer(); r.k.write(b'd%d' % secs); b = b''; t = time.time()
+    r.k.reset_input_buffer(); r.k.write(b'o%d' % secs); b = b''; t = time.time()
     while time.time() - t < secs * 3 + 3:
         b += r.k.read(4096); i = b.find(b'DUMP '); j = b.find(b'\n', i) if i >= 0 else -1
         if j > 0 and len(b) >= j + 5 + int(b[i + 5:j]):
@@ -18,8 +18,13 @@ def grab(secs):
 db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) / 32768 + 1e-9)
 def compare(what, g, w):
     if g is None: return None
-    N = 1 << 20; c = np.fft.irfft(np.fft.rfft(w[:, 0], N) * np.conj(np.fft.rfft(g[:, 0], N)), N); at = int(c.argmax())
-    n = min(len(g), len(w) - at); e = g[:n] - w[at:at + n]; worst = max(db(e[k:k + 2205]) for k in range(0, n - 2205, 2205))
+    N = 1 << 20; c = np.fft.irfft(np.fft.rfft(w[:, 0], N) * np.conj(np.fft.rfft(g[:, 0], N)), N); best = None
+    for _ in range(12):      # a repeated sound lines up in several places: take the one that fits best
+        at = int(c.argmax()); c[max(0, at - 50):at + 50] = -1e30; n = min(len(g), len(w) - at)
+        if n <= 30000: continue
+        e = g[:n] - w[at:at + n]; worst = max(db(e[k:k + 2205]) for k in range(0, n - 2205, 2205))
+        if best is None or worst < best[0]: best = worst, n
+    worst, n = best or (0, 0)
     check(what, n > 30000 and worst < -50, f'{n / 44100:.1f} s compared, sound {db(g[:n]):.1f} dBFS, worst difference {worst:.1f}'); return True
 r.send('p', wait=.8); r.send('P', '<', *click, wait=4); r.send(*('>' * int(sys.argv[2])), *click, wait=.6); print(st(), 'file is', len(want) // 44.1, 'ms')
 def start():   # to the beginning, ending up on Play/Pause

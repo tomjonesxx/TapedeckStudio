@@ -193,9 +193,12 @@ uint8_t codecRead(uint8_t reg) {
   return Wire.available() ? Wire.read() : 0xEE;
 }
 
-// Bench capture: grab N seconds of what we record, then send it raw over USB.
+bool pretend505 = false;  // bench: our output comes back in on line-in, as it does through the RC-505
+
+// Bench capture: grab N seconds of what we record (or of what we play), then send it raw over USB.
 uint8_t* capBuf = nullptr;
 size_t capLen = 0, capPos = 0;
+bool captureOut = false;
 void startCapture(int secs) {
   free(capBuf);
   capBuf = (uint8_t*)ps_malloc((size_t)secs * BYTES_PER_SEC);
@@ -256,7 +259,9 @@ void handleSerial() {
       continue;
     }
     if (c == 'r') { toggleRecording(); continue; }  // bench: same as RECORD
-    if (c == 'd') {  // bench: capture N seconds (next char 1-9) and dump it raw over USB
+    if (c == 'l') { pretend505 = !pretend505; Serial.printf("PRETEND 505 %d\n", pretend505); continue; }
+    if (c == 'd' || c == 'o') {  // bench: capture N seconds (next char 1-9) of the recording or the output, and dump it raw over USB
+      captureOut = c == 'o';
       int ch = -1;
       for (uint32_t t0 = millis(); ch < 0 && millis() - t0 < 1000;) ch = Serial.read();
       int secs = ch - '0';
@@ -493,15 +498,19 @@ void loop() {
     linkPeakL = max(linkPeakL, abs((int)buf[i]));
     linkPeakR = max(linkPeakR, abs((int)buf[i + 1]));
   }
-  // Voices go on top of line-in, for the outputs and the recording. The meters show line-in alone.
+  // The outputs carry only our own sounds, never line-in: they go into the RC-505, whose mix comes back in on
+  // line-in, so passing it on would howl. The recording is line-in alone, which has our sounds in it already.
+  static int16_t out[sizeof buf / 2];
+  if (pretend505) for (size_t i = 0; i < n / 2; i++) buf[i] = constrain(buf[i] + out[i], -32768, 32767);
+  memset(out, 0, sizeof out);
   sampler::setRecording(picoAlive() && picoRecording);
   uint32_t t0 = micros();
-  sampler::process(buf, n / 4);
+  sampler::process(buf, out, n / 4);
   uint32_t took = micros() - t0;
-  playback::mix(buf, n / 4);
+  playback::mix(out, n / 4);
   if (took > slowest) slowest = took;
-  kit->write((uint8_t*)buf, n);
-  feedCapture((uint8_t*)buf, n);
+  kit->write((uint8_t*)out, n);
+  feedCapture((uint8_t*)(captureOut ? out : buf), n);
   countNoise(buf, n / 4);
   if (n == BLOCK_BYTES) sendAudio((uint8_t*)buf);
 

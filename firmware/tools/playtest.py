@@ -15,7 +15,7 @@ for _ in range(20):
 row = '>' * int(sys.argv[3]) if len(sys.argv) > 3 else ''   # where the file is on the first page
 time.sleep(1); r.send(*row)
 for tries in range(3):   # the download over USB can drop bytes; the end marker shows whether it did
-    r.k.reset_input_buffer(); r.k.write(b'd4'); time.sleep(.3); r.send('p', 'P', wait=2)
+    r.k.reset_input_buffer(); r.k.write(b'o4'); time.sleep(.3); r.send('p', 'P', wait=2)
     if not tries: shot(r.p, D + '/playing.png', 1); print(r.ask())
     b = b''; t = time.time()
     while time.time() - t < 12:

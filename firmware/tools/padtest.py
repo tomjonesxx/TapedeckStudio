@@ -11,6 +11,7 @@ def check(what, ok, more=''):
     global bad; bad += not ok; print(('ok    ' if ok else 'WRONG ') + what, more, flush=True)
 r.info(); before = held(); print(*before, sep='\n')
 if any('pad 126:' in l for l in before): sys.exit('STOPPED: pad 126 is in use')
+r.k.write(b'l')   # pretend the RC-505 sends our sounds back, or the recording wouldn't have them
 r.send('p', wait=.8); r.send('P'); r.k.write(b'T'); time.sleep(3.2); r.send('g', 'G', wait=.8)
 v = view(); check('tap SAMPLE opens trim, on Done', v.startswith(' 4 sel 2 '), v); shot(r.p, D + '/trim.png')
 r.send('p', 'P'); check('one click opens assign', view().startswith(' 5')); shot(r.p, D + '/assign.png'); time.sleep(.4); shot(r.p, D + '/assign2.png')

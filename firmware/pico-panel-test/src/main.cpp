@@ -408,7 +408,8 @@ void setup() {
     recorder::onAudio(block, d, n);
     static uint32_t next = 0;
     int32_t ahead = block - next;
-    if (ahead < 0 && ahead > -5000) return;  // sent again for the recorder
+    // Sent again for the recorder. Otherwise a step back means the Audio Kit has restarted.
+    if (ahead < 0 && ahead > -5000 && recorder::isRecording()) return;
     next = block + 1;
     ui::onAudio(d, n);
     linktx::playbackTick();

@@ -16,8 +16,8 @@ namespace sampler {
 // send(type, data, len) passes screen updates to the Pico (audio_link.h SAMPLE_WAVE / SAMPLE_STATE).
 bool begin(void (*send)(uint8_t type, const uint8_t* data, size_t len));
 
-// Line-in first goes into the memory, then the voices are added on top. Stereo frames.
-void process(int16_t* stereo, size_t frames);
+// Stereo frames.
+void process(int16_t* in, int16_t* out, size_t frames);  // listens to in, adds the voices to out
 
 // Pads are saved to this board's flash. That stalls the audio for moments, so it waits until
 // nothing is recording, playing or coming in.

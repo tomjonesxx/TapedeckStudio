@@ -21,9 +21,13 @@ Pico ↔ ESP32, 3.3 V with a common ground, two one-way links at different speed
 
 ## Audio routing
 
-Drums and MPK go into the RC-505; RC-505 main out goes into the TapeDeck line-in (3.5 mm).
-Sampler output is mixed digitally into recordings (can be switched off in the app).
-The headphone and speaker outputs monitor input + sampler.
+TapeDeck sits on both sides of the RC-505 mk2, so its samples can be looped:
+
+- Drums → INST 1. TapeDeck's PHONE socket → INST 2, L and R.
+- MAIN OUT → speaker. SUB OUT 1, L and R → TapeDeck's LINE IN.
+
+TapeDeck sends out only its own sounds (samples, and recordings being played), never line-in: passing that on would howl.
+It records line-in alone, which has its samples in it already. Tests: `tools/routetest.py`; the Audio Kit's bench key `l` pretends to be the RC-505.
 
 ## Recorder
 

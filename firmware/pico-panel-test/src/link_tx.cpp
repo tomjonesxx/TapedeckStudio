@@ -18,7 +18,8 @@ constexpr size_t BLOCK = 1024;
 struct Frame { uint8_t type, len; uint8_t data[tdlink::MAX_PAYLOAD]; };
 struct Short { uint8_t type, len; uint8_t data[8]; };
 queue_t normal, fast;
-uint8_t out[BLOCK + audiolink::HEADER + 2], block[BLOCK];
+uint8_t out[BLOCK + audiolink::HEADER + 2];
+uint8_t block[BLOCK] __attribute__((aligned(4)));  // the player fills it 16 bits at a time: the Pico stops dead on an odd address
 uint8_t seq = 0;
 volatile int due = 0;
 bool (*source)(uint8_t*) = nullptr;

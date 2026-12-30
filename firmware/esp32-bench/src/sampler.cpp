@@ -444,9 +444,9 @@ bool begin(void (*send)(uint8_t, const uint8_t*, size_t)) {
   return true;
 }
 
-void process(int16_t* s, size_t frames) {
+void process(int16_t* in, int16_t* out, size_t frames) {
   if (!loops[1].data) return;
-  listen(s, frames);
+  listen(in, frames);
 
   uint32_t now = millis();
   if (state == RECORDING && heard - recordFrom >= (uint32_t)LEN) capture(LEN);  // 5 s is all there is
@@ -478,7 +478,7 @@ void process(int16_t* s, size_t frames) {
   }
   if (!any) return;
   for (size_t f = 0; f < frames && f < 512; f++)
-    for (int c = 0; c < 2; c++) s[2 * f + c] = constrain(s[2 * f + c] + mix[f], -32768, 32767);
+    for (int c = 0; c < 2; c++) out[2 * f + c] = constrain(out[2 * f + c] + mix[f], -32768, 32767);
 }
 
 void setRecording(bool on) { recording = on; }
